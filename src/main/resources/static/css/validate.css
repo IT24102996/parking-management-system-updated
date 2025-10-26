@@ -1,0 +1,21 @@
+/* Minimal styles; safe to include globally.
+   Only visible when a field is invalid or a .field-error exists. */
+
+.field-error {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 0.85rem;
+  line-height: 1.2;
+  color: #b42318; /* subtle red, fine with light/dark */
+}
+
+.is-invalid {
+  outline: 1px solid #d33;
+  outline-offset: 0;
+  /* Play nice with Bootstrap; if Bootstrap is present, it may also add its own styles */
+}
+
+[aria-invalid="true"] {
+  /* Keep identical visual cue for non-Bootstrap setups */
+  box-shadow: none;
+}

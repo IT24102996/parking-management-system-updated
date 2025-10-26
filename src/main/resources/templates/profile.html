@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My Profile')}"></head>
+<body th:replace="~{fragments/layout :: layout(~{::section}, 'profile')}">
+<section>
+    <div class="d-flex align-items-center justify-content-between mb-3">
+        <h1 class="h3 m-0"><i class="bi bi-person-circle me-2"></i>My Profile</h1>
+    </div>
+
+    <div th:if="${msg}" class="alert alert-success" th:text="${msg}"></div>
+    <div th:if="${err}" class="alert alert-danger" th:text="${err}"></div>
+
+    <div class="card shadow-sm border-0 card-lift">
+        <div class="card-body p-4">
+            <form method="post" th:action="@{/profile/update}" class="row g-3 needs-validation" novalidate>
+                <div class="col-md-6">
+                    <label class="form-label">Username</label>
+                    <input class="form-control" name="username"
+                           th:value="${me != null ? me.username : ''}"
+                           required minlength="3" maxlength="50" autocomplete="name">
+                    <div class="invalid-feedback">Please enter 3–50 characters.</div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Email</label>
+                    <input class="form-control" th:value="${me != null ? me.email : ''}"
+                           disabled autocomplete="email">
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Phone</label>
+                    <input class="form-control" name="phone"
+                           th:value="${me != null ? me.phone : ''}"
+                           placeholder="+94 71 234 5678"
+                           inputmode="tel" autocomplete="tel"
+                           maxlength="20"
+                           pattern="^(?:\+94|0)\s?(?:7\d)\s?-?\s?\d{3}\s?-?\s?\d{4}$"
+                           title="Use +94 7x xxx xxxx or 07x xxx xxxx (spaces/dashes optional)">
+                    <div class="invalid-feedback">Use +94 7x xxx xxxx or 07x xxx xxxx.</div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">NIC Number</label>
+                    <input class="form-control" name="nicNumber"
+                           th:value="${me != null ? me.nicNumber : ''}"
+                           placeholder="NIC / National ID"
+                           inputmode="numeric" autocomplete="off"
+                           maxlength="13"
+                           pattern="^(?:\d{12}|\d{9}[VvXx])$"
+                           title="12 digits (new) or 9 digits followed by V/v/X/x (old)">
+                    <div class="invalid-feedback">Enter 12 digits or 9 digits + V/v/X/x.</div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Car Model</label>
+                    <input class="form-control" name="carModel"
+                           th:value="${me != null ? me.carModel : ''}"
+                           placeholder="e.g., Toyota Aqua"
+                           minlength="2" maxlength="40" autocomplete="organization">
+                    <div class="invalid-feedback">2–40 characters.</div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Car Plate</label>
+                    <input class="form-control" name="carPlate"
+                           th:value="${me != null ? me.carPlate : ''}"
+                           placeholder="e.g., ABC-1234"
+                           maxlength="14"
+                           pattern="^(?:[A-Z]{1,3}[-\s]?[A-Z]{0,2}[-\s]?\d{3,4}|[A-Z]{2,4}\s?\d{3,4}|VIP\s?\d{3,4})$"
+                           title="Examples: ABC-1234, WP-CA-1234, VIP 9999">
+                    <div class="invalid-feedback">Use a valid plate format (e.g., ABC-1234).</div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">New Password</label>
+                    <input type="password" class="form-control" name="newPassword"
+                           placeholder="Leave blank to keep current"
+                           minlength="8" maxlength="72"
+                           pattern="^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,72}$"
+                           title="8–72 chars with upper, lower, number and symbol. Leave blank to keep current."
+                           autocomplete="new-password">
+                    <div class="form-text">Leave blank to keep current.</div>
+                    <div class="invalid-feedback">Password needs upper, lower, number & symbol (8–72).</div>
+                </div>
+
+                <div class="col-12">
+                    <button class="btn btn-primary" type="submit">Save changes</button>
+                    <a class="btn btn-outline-secondary ms-2" th:href="@{/}">Back</a>
+                </div>
+
+                <input type="hidden" th:if="${_csrf}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            </form>
+
+        </div>
+    </div>
+
+    <script>
+        function readCookie(name){
+          const m = document.cookie.match(new RegExp('(?:^|; )' + name.replace(/([$?*|{}\]\\^])/g,'\\$1') + '=([^;]*)'));
+          return m ? decodeURIComponent(m[1]) : null;
+        }
+
+        function csrfPair(){
+          // Prefer Thymeleaf metas (work even if HttpOnly cookie is used)
+          const token  = document.querySelector('meta[name="_csrf"]')?.content
+                      || document.querySelector('meta[name="csrf-token"]')?.content
+                      || readCookie('XSRF-TOKEN');                       // fallback if cookie repo is enabled
+          const header = document.querySelector('meta[name="_csrf_header"]')?.content || 'X-CSRF-TOKEN';
+          return token ? [header, token] : null;
+        }
+
+        function baseHeaders(){
+          const h = {'Accept':'application/json'};
+          const pair = csrfPair();
+          if (pair) h[pair[0]] = pair[1];
+          return h;
+        }
+
+        function jsonHeaders(){
+          const h = baseHeaders();
+          h['Content-Type'] = 'application/json';
+          return h;
+        }
+
+    </script>
+
+    <script>
+        (function () {
+          const form = document.querySelector('form.needs-validation');
+          if (!form) return;
+
+          // Add Bootstrap validation styling and prevent bad submits
+          form.addEventListener('submit', function (e) {
+            if (!form.checkValidity()) {
+              e.preventDefault();
+              e.stopPropagation();
+            }
+            form.classList.add('was-validated');
+          }, false);
+
+          // Soft-format phone: collapse multiple spaces/dashes as user types (no global side-effects)
+          const phone = form.querySelector('input[name="phone"]');
+          if (phone) {
+            phone.addEventListener('input', () => {
+              phone.value = phone.value.replace(/\s{2,}/g, ' ').replace(/-{2,}/g, '-');
+            });
+          }
+        })();
+    </script>
+
+
+</section>
+</body>
+</html>
